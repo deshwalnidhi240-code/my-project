@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Quiz App</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #f2f2f2;
+        }
+
+        .quiz-box {
+            width: 60%;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .option {
+            display: block;
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+        }
+
+        .correct {
+            background: lightgreen;
+        }
+
+        .wrong {
+            background: #ffb3b3;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="quiz-box">
+        <h2 id="question"></h2>
+
+        <div id="options"></div>
+
+        <p>Time Left: <span id="time">15</span></p>
+
+        <button onclick="nextQuestion()" id="nextBtn" disabled>Next</button>
+
+        <h3 id="result"></h3>
+
+        <button onclick="restartQuiz()" id="restartBtn" style="display:none;">Play Again</button>
+    </div>
+
+    <script>
+
+        let questions = [
+            { q: "Java kis company ka product hai?", options: ["Microsoft", "Sun Microsystems", "Google", "Apple"], answer: 1 },
+            { q: "Java kis saal me release hua?", options: ["1995", "2000", "1990", "1985"], answer: 0 },
+            { q: "Java ka pehla naam kya tha?", options: ["Oak", "JavaX", "Green", "CodeX"], answer: 0 },
+            { q: "Java kis type ki language hai?", options: ["Platform Independent", "Machine Dependent", "Assembly", "None"], answer: 0 },
+            { q: "Java kis ke liye famous hai?", options: ["Write Once Run Anywhere", "Compile Once", "Run Only", "None"], answer: 0 },
+            { q: "Java ka owner kaun hai?", options: ["Oracle", "Microsoft", "IBM", "Google"], answer: 0 },
+            { q: "Java kis concept par based hai?", options: ["OOP", "POP", "Functional", "None"], answer: 0 },
+            { q: "Java file extension kya hota hai?", options: [".java", ".class", ".exe", ".html"], answer: 0 }
+        ];
+
+        let index = 0;
+        let score = 0;
+        let time = 15;
+        let timer;
+
+        function loadQuestion() {
+
+            document.getElementById("nextBtn").disabled = true;
+
+            if (index == questions.length) {
+                showResult();
+                return;
+            }
+
+            document.getElementById("question").innerHTML =
+                (index + 1) + ". " + questions[index].q;
+
+            let optionsHTML = "";
+
+            for (let i = 0; i < 4; i++) {
+                optionsHTML += `
+        <div class="option" onclick="checkAnswer(${i}, this)">
+        ${questions[index].options[i]}
+        </div>`;
+            }
+
+            document.getElementById("options").innerHTML = optionsHTML;
+
+            startTimer();
+        }
+
+        function checkAnswer(selected, element) {
+
+            let correct = questions[index].answer;
+            let options = document.getElementsByClassName("option");
+
+            for (let i = 0; i < options.length; i++) {
+                options[i].style.pointerEvents = "none";
+            }
+
+            if (selected == correct) {
+                element.classList.add("correct");
+                score++;
+            } else {
+                element.classList.add("wrong");
+                options[correct].classList.add("correct");
+            }
+
+            document.getElementById("nextBtn").disabled = false;
+        }
+
+        function startTimer() {
+            time = 15;
+            document.getElementById("time").innerText = time;
+
+            clearInterval(timer);
+
+            timer = setInterval(() => {
+                time--;
+                document.getElementById("time").innerText = time;
+
+                if (time == 0) {
+                    nextQuestion();
+                }
+            }, 1000);
+        }
+
+        function nextQuestion() {
+            index++;
+            loadQuestion();
+        }
+
+        function showResult() {
+
+            clearInterval(timer);
+
+            let percentage = (score * 100) / questions.length;
+            let message = "";
+
+            if (percentage >= 80) {
+                message = "Excellent!";
+            } else if (percentage >= 50) {
+                message = "Good!";
+            } else {
+                message = "Try Again!";
+            }
+
+            document.getElementById("question").innerHTML = "Quiz Completed!";
+            document.getElementById("options").innerHTML = "";
+
+            document.getElementById("result").innerHTML =
+                "Score: " + score + "/" + questions.length +
+                "<br>Percentage: " + percentage + "%" +
+                "<br>" + message;
+
+            document.getElementById("restartBtn").style.display = "block";
+        }
+
+        function restartQuiz() {
+            index = 0;
+            score = 0;
+            loadQuestion();
+            document.getElementById("result").innerHTML = "";
+            document.getElementById("restartBtn").style.display = "none";
+        }
+
+        loadQuestion();
+
+    </script>
+
+</body>
+
+</html
